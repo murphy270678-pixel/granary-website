@@ -459,22 +459,23 @@
         <h1>The Granary</h1>
         <p>Staff Dashboard</p>
       </div>
-      <button id="staffLogoutButton" class="secondary hidden" type="button">Logout</button>
+      <button id="staffLogoutButton" class="secondary hidden" type="button">Lock</button>
     </div>
   </header>
 
   <main class="wrap">
     <section id="staffLogin" class="panel login">
       <h2>Staff access</h2>
-      <p class="muted">Enter the staff PIN to view bookings.</p>
+      <p class="muted" id="staffAccessHelp">Set up this device, then use the usual PIN to open the dashboard.</p>
       <form id="staffLoginForm">
-        <label for="staffPin">PIN</label>
+        <div id="staffSetupFields">
+          <label for="staffSetupCode">Device setup code</label>
+          <input id="staffSetupCode" type="password" maxlength="64" autocomplete="off">
+        </div>
+        <label for="staffPin">Staff PIN</label>
         <input id="staffPin" name="staffPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" required>
-        <label class="check-row">
-          <input id="rememberStaffDevice" type="checkbox">
-          Remember this device for 30 days
-        </label>
         <button type="submit">Open dashboard</button>
+        <button type="button" id="forgetStaffDevice" class="secondary hidden">Forget this device</button>
         <div id="staffLoginError" class="error"></div>
       </form>
     </section>
@@ -616,10 +617,9 @@
   <script>
     const SUPABASE_URL = "https://gwyvgtyjvejhulxsvhca.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_Fs8UjApX4q8xYpmnSSedsA_tb3VMn90";
-    const STAFF_AUTH_ENDPOINT = `${SUPABASE_URL}/functions/v1/staff-auth`;
-    const EMAIL_ENDPOINT = `${SUPABASE_URL}/functions/v1/dynamic-endpoint`;
-    const STAFF_SESSION_KEY = "granaryStaffSession";
-    const STAFF_REMEMBER_KEY = "granaryStaffRemembered";
+    const STAFF_API = `${SUPABASE_URL}/functions/v1/granary-booking-v2`;
+    const STAFF_SESSION_KEY = "granaryStaffSessionV2";
+    const STAFF_DEVICE_KEY = "granaryStaffDeviceV2";
     const WHATSAPP_ENABLED = false;
     const WHATSAPP_BUSINESS_NUMBER = "";
     const TOTAL_TAGS = 60;
@@ -757,43 +757,51 @@
       return Number(booking.items || 0);
     }
 
-    function supabaseHeaders(extra = {}) {
-      return {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        "Content-Type": "application/json",
-        ...extra,
-      };
+    async function staffRequest(action, params = {}, signingIn = false) {
+      const deviceToken = localStorage.getItem(STAFF_DEVICE_KEY);
+      const unlockToken = sessionStorage.getItem(STAFF_SESSION_KEY);
+      const response = await fetch(STAFF_API, {
+        method: "POST",
+        headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ action, deviceToken, unlockToken, ...params })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (result?.reason === "pair_required") {
+          localStorage.removeItem(STAFF_DEVICE_KEY);
+          closeDashboard();
+        } else if (response.status === 401 && !signingIn) closeDashboard();
+        throw new Error(result?.error || "Could not complete the staff request.");
+      }
+      return result;
     }
 
     async function supabaseFetch(path, options = {}) {
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        ...options,
-        headers: supabaseHeaders(options.headers || {}),
-      });
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(text || "Supabase request failed.");
+      const method = options.method || "GET";
+      const body = options.body ? JSON.parse(options.body) : {};
+      if (path === "bookings?select=*&order=created_at.desc" && method === "GET") return staffRequest("staff_bookings");
+      if (path === "blocked_dates?select=*&order=date.asc" && method === "GET") return staffRequest("staff_blocks");
+      if (path === "bookings" && method === "POST") return staffRequest("staff_create", { booking: body });
+      if (path === "blocked_dates" && method === "POST") return staffRequest("staff_block", body);
+      if (path.startsWith("bookings?id=eq.")) {
+        const id = decodeURIComponent(path.slice("bookings?id=eq.".length));
+        if (method === "PATCH") return staffRequest("staff_patch", { id, patch: body });
+        if (method === "DELETE") return staffRequest("staff_delete", { id });
       }
-      if (response.status === 204) return null;
-      return response.json();
+      if (path.startsWith("blocked_dates?date=eq.") && method === "DELETE") {
+        return staffRequest("staff_unblock", { date: decodeURIComponent(path.slice("blocked_dates?date=eq.".length)) });
+      }
+      throw new Error("Unsupported dashboard action.");
     }
 
-    async function staffAuth(payload) {
-      const response = await fetch(STAFF_AUTH_ENDPOINT, {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.ok) {
-        throw new Error(data.error || "Could not open staff dashboard.");
-      }
-      return data;
+    function refreshDeviceFields() {
+      const paired = Boolean(localStorage.getItem(STAFF_DEVICE_KEY));
+      $("staffSetupFields").classList.toggle("hidden", paired);
+      $("staffSetupCode").required = !paired;
+      $("forgetStaffDevice").classList.toggle("hidden", !paired);
+      $("staffAccessHelp").textContent = paired
+        ? "Enter the usual staff PIN to open the dashboard."
+        : "Set up this device, then use the usual PIN to open the dashboard.";
     }
 
     function setNotice(message, isError = false) {
@@ -816,24 +824,30 @@
 
     function closeDashboard() {
       state.authed = false;
-      localStorage.removeItem(STAFF_REMEMBER_KEY);
       sessionStorage.removeItem(STAFF_SESSION_KEY);
+      state.bookings = [];
+      state.blockedDates = [];
+      for(const id of ["bookingsBody","packedLunches","blockedDatesList"]) {
+        const node=$(id);
+        if(node) node.replaceChildren();
+      }
       $("staffDashboard").classList.add("hidden");
       $("staffLogoutButton").classList.add("hidden");
       $("staffLogin").classList.remove("hidden");
       $("staffPin").value = "";
+      $("staffSetupCode").value = "";
+      refreshDeviceFields();
       $("staffPin").focus();
     }
 
     async function tryRememberedLogin() {
-      const token = localStorage.getItem(STAFF_REMEMBER_KEY) || sessionStorage.getItem(STAFF_SESSION_KEY);
-      if (!token) return;
+      refreshDeviceFields();
+      if (!localStorage.getItem(STAFF_DEVICE_KEY) || !sessionStorage.getItem(STAFF_SESSION_KEY)) return;
       try {
-        await staffAuth({ token });
+        await staffRequest("staff_session");
         openDashboard();
       } catch {
-        localStorage.removeItem(STAFF_REMEMBER_KEY);
-        sessionStorage.removeItem(STAFF_SESSION_KEY);
+        closeDashboard();
       }
     }
 
@@ -1111,6 +1125,7 @@
           supabaseFetch("bookings?select=*&order=created_at.desc"),
           supabaseFetch("blocked_dates?select=*&order=date.asc"),
         ]);
+        if (!state.authed) return;
         state.bookings = bookings || [];
         state.blockedDates = blockedDates || [];
         await releaseCollectedTags();
@@ -1301,40 +1316,32 @@
       URL.revokeObjectURL(url);
     }
 
-    async function sendConfirmationEmail(bookingId) {
-      try {
-        await fetch(EMAIL_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bookingId }),
-        });
-      } catch {
-        // Staff can still use the booking even if the confirmation email fails.
-      }
-    }
-
     $("staffLoginForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       const error = $("staffLoginError");
       error.style.display = "none";
       try {
-        const data = await staffAuth({
+        const pairing = !localStorage.getItem(STAFF_DEVICE_KEY);
+        const data = await staffRequest(pairing ? "staff_pair" : "staff_unlock", {
           pin: $("staffPin").value,
-          remember: $("rememberStaffDevice").checked,
-        });
-        if ($("rememberStaffDevice").checked) {
-          localStorage.setItem(STAFF_REMEMBER_KEY, data.token);
-        } else {
-          sessionStorage.setItem(STAFF_SESSION_KEY, data.token);
-        }
+          ...(pairing ? { setupCode: $("staffSetupCode").value } : {})
+        }, true);
+        if(data.deviceToken) localStorage.setItem(STAFF_DEVICE_KEY, data.deviceToken);
+        sessionStorage.setItem(STAFF_SESSION_KEY, data.unlockToken);
+        $("staffPin").value = "";
+        $("staffSetupCode").value = "";
         openDashboard();
       } catch (err) {
-        error.textContent = err.message || "Incorrect PIN.";
+        error.textContent = err.message || "Could not sign in.";
         error.style.display = "block";
       }
     });
 
     $("staffLogoutButton").addEventListener("click", closeDashboard);
+    $("forgetStaffDevice").addEventListener("click", () => {
+      localStorage.removeItem(STAFF_DEVICE_KEY);
+      closeDashboard();
+    });
     $("refreshButton").addEventListener("click", loadStaffData);
     $("exportCsvButton").addEventListener("click", exportCsv);
     $("printPrepButton").addEventListener("click", () => {
@@ -1428,8 +1435,7 @@
         $("manualBookingForm").reset();
         $("manualItems").value = "1";
         suggestManualTags();
-        setNotice(`Manual booking ${booking.reference} created.`);
-        if (created && created[0]) sendConfirmationEmail(created[0].id);
+        setNotice(`Manual booking ${created.reference} created.${booking.email && !created.emailSent ? " Email was not sent." : ""}`);
         await loadStaffData();
       } catch {
         setNotice("Could not create manual booking.", true);

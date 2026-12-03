@@ -2090,7 +2090,7 @@
               </div>
               <div class="field">
                 <label for="customerName">Name</label>
-                <input id="customerName" name="customerName" autocomplete="name" required>
+                <input id="customerName" name="customerName" maxlength="160" autocomplete="name" required>
               </div>
               <div class="field">
                 <label for="mobile">Mobile / WhatsApp number</label>
@@ -2148,7 +2148,7 @@
               <div class="review-item" id="orderReview" aria-live="polite"></div>
               <div class="field">
                 <label for="notes">Notes <span aria-hidden="true">(optional)</span></label>
-                <textarea id="notes" name="notes" placeholder="Large cases, pushchair, fragile items..."></textarea>
+                <textarea id="notes" name="notes" maxlength="1000" placeholder="Large cases, pushchair, fragile items..."></textarea>
               </div>
               <details class="terms-details">
                 <summary>Storage terms</summary>
@@ -2515,24 +2515,25 @@ const STORAGE_KEY = "granaryHubBookings";
       localStorage.setItem(BLOCKED_DATES_KEY, JSON.stringify(dates));
     }
 
-    async function supabaseRequest(path, options = {}) {
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        ...options,
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
-          ...(options.headers || {})
-        }
+    const BOOKING_SERVICE = `${SUPABASE_URL}/functions/v1/granary-booking-v2`;
+    let publicAvailability = null;
+    let availabilitySequence = 0;
+    let pendingBooking = null;
+
+    async function publicBookingRequest(body) {
+      const response = await fetch(BOOKING_SERVICE, {
+        method: "POST",
+        headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify(body)
       });
-      if (!response.ok) {
-        const details = await response.text();
-        throw new Error(details || `Request failed: ${response.status}`);
-      }
-      if (response.status === 204) return null;
-      const text = await response.text();
-      return text ? JSON.parse(text) : null;
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Booking service unavailable.");
+      return result;
+    }
+
+    // The separate authenticated staff.html handles all staff operations.
+    async function supabaseRequest() {
+      throw new Error("Use the staff dashboard for this operation.");
     }
 
     function fromDbBooking(row) {
@@ -2580,68 +2581,26 @@ const STORAGE_KEY = "granaryHubBookings";
     }
 
     async function refreshData() {
-      if (!SUPABASE_ENABLED) {
-        bookingsCache = migrateLegacyBookings(loadLocalBookings());
-        blockedDatesCache = loadLocalBlockedDates();
-        dataMessage = "";
-        return;
-      }
-
+      const seq = ++availabilitySequence;
+      const date = selectedBookingDate();
+      dataMessage = "Checking luggage availability…";
+      updateBookingAvailability();
       try {
-        const [bookings, blockedDates] = await Promise.all([
-          supabaseRequest("bookings?select=*&order=created_at.desc"),
-          supabaseRequest("blocked_dates?select=*&order=date.asc")
-        ]);
-        bookingsCache = (bookings || []).map(fromDbBooking);
-        blockedDatesCache = (blockedDates || []).map(fromDbBlockedDate);
+        const result = await publicBookingRequest({ action: "day", date });
+        if (seq !== availabilitySequence) return;
+        publicAvailability = { date, ...result };
         dataMessage = "";
-      } catch (error) {
-        console.error(error);
-        bookingsCache = migrateLegacyBookings(loadLocalBookings());
-        blockedDatesCache = loadLocalBlockedDates();
-        dataMessage = "Could not reach the shared booking database. Showing this device only.";
+      } catch {
+        if (seq !== availabilitySequence) return;
+        publicAvailability = null;
+        dataMessage = "Could not check availability. Please reload the page or contact The Granary.";
       }
+      validateBookingForm();
+      updateBookingAvailability();
     }
 
-    async function createBooking(booking) {
-      if (!SUPABASE_ENABLED) {
-        bookingsCache.push(booking);
-        saveLocalBookings(bookingsCache);
-        return booking;
-      }
-
-      const rows = await supabaseRequest("bookings?select=*", {
-        method: "POST",
-        body: JSON.stringify(toDbBooking(booking))
-      });
-      return fromDbBooking(rows[0]);
-    }
-
-    async function sendBookingConfirmationEmail(booking, context = {}) {
-      if (!EMAIL_CONFIRMATIONS_ENABLED || !SUPABASE_ENABLED || !booking.email) {
-        return { sent: false, reason: "Email confirmations are not available." };
-      }
-
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/dynamic-endpoint`, {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ bookingId: booking.id, ...context })
-      });
-
-      if (!response.ok) {
-        const details = await response.text();
-        throw new Error(details || "Email confirmation failed.");
-      }
-
-      const result = await response.json();
-      if (!result.sent) {
-        throw new Error(result.error || "Email confirmation failed.");
-      }
-      return result;
+    async function createBooking(order) {
+      return publicBookingRequest({ action: "book", booking: order });
     }
 
     async function saveBookingPatch(id, patch) {
@@ -2717,7 +2676,7 @@ const STORAGE_KEY = "granaryHubBookings";
     }
 
     function remainingItemCapacity(dateKey, bookings = bookingsCache) {
-      return availableTags(bookings, dateKey).length;
+      return publicAvailability?.date === dateKey ? publicAvailability.remaining : 0;
     }
 
     function bookingsClosedForDate(dateKey) {
@@ -2748,13 +2707,12 @@ const STORAGE_KEY = "granaryHubBookings";
     }
 
     function isDateBlocked(dateKey) {
-      return isWinterClosure(dateKey) || blockedDatesCache.some((blocked) => blocked.date === dateKey);
+      return isWinterClosure(dateKey) || (publicAvailability?.date === dateKey && publicAvailability.status === "blocked");
     }
 
     function blockedReason(dateKey) {
       if (isWinterClosure(dateKey)) return "The Granary is closed 9–24 January inclusive.";
-      const blocked = blockedDatesCache.find((entry) => entry.date === dateKey);
-      return blocked ? blocked.reason : "";
+      return "";
     }
 
     function makeReference(bookings, dateKey, prefix = "G") {
@@ -3181,13 +3139,15 @@ const STORAGE_KEY = "granaryHubBookings";
       bookingAvailability.classList.toggle("closed", unavailable);
       submitButton.disabled = unavailable;
 
-      if (dataMessage) {
+      if (luggageRequested && isWinterClosure(dateKey)) {
+        bookingAvailability.textContent = "Luggage storage is closed 9–24 January inclusive.";
+      } else if (dataMessage) {
         bookingAvailability.textContent = dataMessage;
       } else if (lunchErrors.length) {
         bookingAvailability.textContent = lunchErrors[0];
       } else if (luggageRequested && isBlocked) {
         bookingAvailability.textContent = `Luggage storage is unavailable on ${formatDate(dateKey)}${blockedReason(dateKey) ? `: ${blockedReason(dateKey)}` : "."}`;
-      } else if (luggageRequested && isClosed) {
+      } else if (luggageRequested && (isClosed || (publicAvailability?.date === dateKey && publicAvailability.status === "closed_today"))) {
         bookingAvailability.textContent = "Bookings for today are now closed. Items must be collected by 4:30pm.";
       } else if (luggageRequested && remaining <= 0) {
         bookingAvailability.textContent = `Storage is currently full for ${formatDate(dateKey)}.`;
@@ -3575,108 +3535,37 @@ const STORAGE_KEY = "granaryHubBookings";
 
     async function handleBookingSubmit(event) {
       event.preventDefault();
-      await refreshData();
       validateBookingForm();
-      if (!bookingForm.reportValidity()) return;
+      if (dataMessage || !bookingForm.reportValidity()) return;
       const form = new FormData(bookingForm);
       const submitButton = bookingForm.querySelector("button[type='submit']");
-      const bookingDate = form.get("bookingDate");
-      const luggageItems = bookingMode === "lunch" ? 0 : Number(form.get("items"));
-      const lunchOrder = selectedLunchOrder();
-      const lunchTotal = lunchOrder ? lunchOrder.lunches.length * PACKED_LUNCH_CONFIG.price : 0;
-      const storedItems = luggageItems > 0 ? luggageItems : 1;
-      const orderTotal = (luggageItems * 7) + lunchTotal;
+      const order = {
+        booking_date: form.get("bookingDate"),
+        name: form.get("customerName").trim(),
+        mobile: form.get("mobile").trim(),
+        email: form.get("email").trim(),
+        items: Number(form.get("items")),
+        notes: form.get("notes").trim()
+      };
+      const signature = JSON.stringify(order);
+      if (pendingBooking?.signature !== signature) pendingBooking = { signature, id: crypto.randomUUID() };
       submitButton.disabled = true;
-      submitButton.textContent = "Submitting...";
+      submitButton.textContent = "Submitting…";
 
       try {
-        let savedBooking = null;
-        for (let attempt = 0; attempt < 3; attempt += 1) {
-          if (attempt > 0) await refreshData();
-          const tagNumbers = luggageItems > 0 ? assignNextTags(luggageItems, bookingsCache, bookingDate) : [];
-          if (tagNumbers.length < luggageItems) {
-            itemsInput.setCustomValidity("There are not enough luggage tags available for that number of items.");
-            bookingAvailability.textContent = "Storage is currently full for that number of items. Please reduce the number of items or speak to staff.";
-            bookingAvailability.classList.add("closed");
-            bookingForm.reportValidity();
-            return;
-          }
-          const referencePrefix = luggageItems > 0 ? "G" : "PL";
-          const booking = {
-            id: makeId(),
-            reference: makeReference(bookingsCache, bookingDate, referencePrefix),
-            bookingDate,
-            createdDate: bookingDate,
-            name: form.get("customerName").trim(),
-            mobile: form.get("mobile").trim(),
-            email: form.get("email").trim(),
-            items: storedItems,
-            collectionTime: luggageItems > 0 ? LUGGAGE_COLLECTION_DEADLINE : lunchOrder?.collectionTime || "09:00",
-            totalCost: orderTotal,
-            tagNumbers,
-            notes: buildLunchNotes(form.get("notes").trim(), lunchOrder),
-            createdAt: new Date().toISOString(),
-            arrivedAt: "",
-            paymentReceivedAt: "",
-            collectedAt: ""
-          };
-
-          try {
-            savedBooking = await createBooking(booking);
-            break;
-          } catch (error) {
-            if (!String(error.message || "").includes("duplicate")) throw error;
-          }
-        }
-
-        if (!savedBooking) throw new Error("Could not create booking reference.");
-        submitButton.textContent = "Sending confirmation...";
-        const lunchOnlyOrder = Boolean(lunchOrder && !lunchOrder.luggageAttached);
-        let emailSent = false;
-        try {
-          await sendBookingConfirmationEmail(savedBooking, {
-            orderType: lunchOnlyOrder ? "packed_lunch" : lunchOrder ? "luggage_and_packed_lunch" : "luggage_storage",
-            luggageItems,
-            lunchOrder,
-            orderSummary: formatLunchOrderText(lunchOrder)
-          });
-          emailSent = true;
-        } catch (emailError) {
-          console.error(emailError);
-        }
-        await refreshData();
-        confirmationRef.textContent = savedBooking.reference;
-        const savedLunchOrder = parseLunchOrder(savedBooking.notes) || lunchOrder;
-        const savedLuggageItems = luggageItemCountForBooking(savedBooking);
-        const fridayCollectionNote = savedLuggageItems > 0 && isFriday(savedBooking.bookingDate)
-          ? " The Granary is closed on Saturday, so your items must be collected by 4:30pm on Friday."
-          : "";
-        const luggageText = savedLuggageItems > 0
-          ? `Number of luggage items: ${savedLuggageItems}. Booking date: ${formatDate(savedBooking.bookingDate)}. Drop off from 10:00am and collect by 4:30pm.`
-          : "No luggage storage attached.";
-        const paymentCopy = paymentCopyForOrder({
-          hasLuggage: savedLuggageItems > 0,
-          hasLunch: Boolean(savedLunchOrder)
-        });
-        if (paymentDueLabel) paymentDueLabel.textContent = paymentCopy.label;
-        confirmationSummary.innerHTML = `Your booking reference is ${escapeHtml(savedBooking.reference)}. ${escapeHtml(luggageText)} ${savedLunchOrder ? `Packed lunches: ${savedLunchOrder.lunches.length}. Collection: ${escapeHtml(formatDate(savedLunchOrder.collectionDate))}, ${escapeHtml(savedLunchOrder.collectionTime)}.` : ""} ${escapeHtml(paymentCopy.summary)}: ${escapeHtml(formatMoney(savedBooking.totalCost))}.${escapeHtml(fridayCollectionNote)}${formatLunchOrderHtml(savedLunchOrder)}`;
-        confirmationTotal.textContent = formatMoney(savedBooking.totalCost);
-        if (lunchOnlyOrder) {
-          paymentInstruction.textContent = emailSent
-            ? `A packed lunch confirmation email has been sent to ${savedBooking.email}. Please show it when collecting your packed lunch.`
-            : `Your packed lunch order is saved. Please keep this ${savedBooking.reference} reference and show it when collecting your packed lunch.`;
-        } else {
-          paymentInstruction.textContent = emailSent
-            ? `A confirmation email has been sent to ${savedBooking.email}. ${paymentCopy.instruction}`
-            : `Your booking is saved, but the confirmation email could not be sent. Please screenshot this reference and show it ${savedLuggageItems > 0 ? "when you arrive" : "when collecting your packed lunch"}.`;
-        }
+        const saved = await createBooking({ id: pendingBooking.id, ...order });
+        pendingBooking = null;
+        confirmationRef.textContent = saved.reference;
+        confirmationSummary.textContent = `Number of luggage items: ${saved.items}. Booking date: ${formatDate(saved.date)}. Drop off from 10:00am and collect by 4:30pm.`;
+        confirmationTotal.textContent = formatMoney(saved.total);
+        paymentInstruction.textContent = saved.emailSent
+          ? `A confirmation email has been sent to ${order.email}. Please show it when collecting your bags.`
+          : `Your booking is saved, but the confirmation email could not be sent. Please keep reference ${saved.reference} to show staff.`;
         bookingForm.style.display = "none";
         confirmation.classList.add("active");
       } catch (error) {
-        console.error(error);
-        alert("Sorry, the booking could not be saved. Please try again or speak to staff.");
+        alert(error.message || "Sorry, the booking could not be saved. Please try again or speak to staff.");
       } finally {
-        submitButton.disabled = false;
         submitButton.textContent = "Submit booking";
         updateBookingAvailability();
       }
@@ -3758,6 +3647,7 @@ const STORAGE_KEY = "granaryHubBookings";
       updatePriceTotal();
       confirmation.classList.remove("active");
       bookingForm.style.display = "grid";
+      refreshData();
     }
 
     function setInitialDates() {
@@ -3807,11 +3697,7 @@ const STORAGE_KEY = "granaryHubBookings";
       updatePriceTotal();
       validateBookingForm();
     });
-    bookingDateInput?.addEventListener("change", () => {
-      if (lunchOrderingActive()) lunchCollectionDate.value = bookingDateInput.value;
-      validateBookingForm();
-      updateBookingAvailability();
-    });
+    bookingDateInput?.addEventListener("change", refreshData);
     collectionTimeInput?.addEventListener("input", validateBookingForm);
 
     staffBookingButton?.addEventListener("click", () => { window.location.href = "index.html"; });
