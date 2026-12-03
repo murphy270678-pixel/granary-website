@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qszW0nVbjD+h5WmJ3aQsNAMqKy+SFg8loXp9uBUp9iw='; style-src 'unsafe-inline'; connect-src https://gwyvgtyjvejhulxsvhca.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-egsLtENYXMCDH7RWpKcnDAYd5fuvZZnTy81gIcC1kFE='; style-src 'unsafe-inline'; connect-src https://gwyvgtyjvejhulxsvhca.supabase.co; form-action 'none'; base-uri 'none'">
 <title>The Granary | Staff device check</title>
 <style>
 :root{color-scheme:light;font-family:system-ui,sans-serif;color:#202820;background:#f4f0e6}body{margin:0;padding:32px 16px}main{max-width:440px;margin:4vh auto;background:#fffdf8;padding:clamp(20px,5vw,32px);border:1px solid #d9d3c4;border-radius:16px}h1{font-size:2rem;margin:0 0 10px;line-height:1.1}p{line-height:1.55;margin:0 0 20px}.eyebrow{font-size:.82rem;letter-spacing:.12em;font-weight:750;margin-bottom:8px}label{display:block;font-weight:700;margin-top:15px}input{box-sizing:border-box;width:100%;padding:.8em;border:1px solid #777;border-radius:8px;margin-top:5px;font-size:1rem;background:white}button{width:100%;padding:.85em;border:0;border-radius:8px;background:#245442;color:white;font:inherit;font-weight:750;margin-top:18px}button:disabled{opacity:.55}#status{margin-top:16px;font-weight:700}input:focus-visible,button:focus-visible{outline:3px solid #ae681f;outline-offset:2px}[hidden]{display:none!important}
@@ -15,15 +15,15 @@
 <main>
 <p class="eyebrow">THE GRANARY · STAFF ONLY</p>
 <h1>Check this device</h1>
-<p>Use the separate device setup code and your usual staff PIN. This check won’t open or change any bookings.</p>
-<form id="device-form" autocomplete="off" method="post">
+<p>Enter the long setup code you saved in Supabase, then your usual four-digit staff PIN. This won’t open or change any bookings.</p>
+<form id="device-form" autocomplete="off" method="post" novalidate>
 <label for="setup-code">Device setup code</label>
-<input id="setup-code" type="password" minlength="12" maxlength="64" autocomplete="off" required>
+<input id="setup-code" type="password" maxlength="64" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
 <label for="staff-pin">Usual staff PIN</label>
-<input id="staff-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required>
+<input id="staff-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="status" required>
 <button type="submit">Check staff sign-in</button>
 </form>
-<p id="status" role="status" aria-live="polite"></p>
+<p id="status" role="status" aria-live="polite" tabindex="-1">Enter both codes, then tap the green button.</p>
 <noscript>JavaScript is required to check this device. No information has been sent.</noscript>
 </main>
 <script>
@@ -34,38 +34,76 @@ const code = document.getElementById("setup-code");
 const pin = document.getElementById("staff-pin");
 const status = document.getElementById("status");
 const submit = form.querySelector("button");
+let busy = false;
+function feedback(message) {
+  status.textContent = message;
+  status.focus();
+}
 async function request(body) {
-  const response = await fetch(endpoint, {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  let timer;
+  const network = fetch(endpoint, {
+    ...(controller ? {signal:controller.signal} : {}),
     method:"POST",cache:"no-store",credentials:"omit",
     headers:{apikey:publicKey,"Content-Type":"application/json"},
     body:JSON.stringify(body)
   });
+  const timeout = new Promise(function(_,reject) {
+    timer = setTimeout(function() {
+      reject(new Error("The sign-in service did not reply. Check your connection and try again."));
+      if (controller) controller.abort();
+    },12000);
+  });
+  let response;
+  try { response = await Promise.race([network,timeout]); }
+  catch (error) {
+    if (error instanceof TypeError) throw new Error("This browser could not reach the sign-in service. Open this link in Safari and try again.");
+    throw error;
+  } finally { clearTimeout(timer); }
   const result = await response.json().catch(() => ({}));
   if (!response.ok || !result.ok) throw new Error(result.error || "Could not verify staff sign-in.");
   return result;
 }
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (busy) return;
+  const enteredCode = code.value.trim();
+  const enteredPin = pin.value.trim();
+  if (enteredCode.length < 12) {
+    feedback("Use the device setup code you saved in Supabase. It needs at least 12 characters.");
+    return;
+  }
+  if (!/^[0-9]{4}$/.test(enteredPin)) {
+    feedback("Enter your usual four-digit staff PIN in the second box.");
+    return;
+  }
+  busy = true;
   submit.disabled = true;
-  status.textContent = "Checking…";
+  feedback("Checking your sign-in…");
   try {
-    const {deviceToken,unlockToken} = await request({action:"staff_pair",setupCode:code.value,pin:pin.value});
+    const {deviceToken,unlockToken} = await request({action:"staff_pair",setupCode:enteredCode,pin:enteredPin});
     code.value = "";
     pin.value = "";
+    feedback("Codes accepted. Verifying this device…");
     await request({action:"staff_session",deviceToken,unlockToken});
-    localStorage.setItem("granaryStaffDeviceV2",deviceToken);
-    sessionStorage.setItem("granaryStaffSessionV2",unlockToken);
+    try {
+      localStorage.setItem("granaryStaffDeviceV2",deviceToken);
+      sessionStorage.setItem("granaryStaffSessionV2",unlockToken);
+    } catch {
+      throw new Error("Sign-in worked, but this browser could not save the device. Open the link in a regular Safari tab and try again.");
+    }
     form.hidden = true;
-    status.textContent = "Staff sign-in verified. No bookings were opened or changed.";
+    feedback("Staff sign-in verified. No bookings were opened or changed.");
   } catch(error) {
     code.value = "";
     pin.value = "";
-    status.textContent = error.message || "Sign-in could not be verified.";
-    code.focus();
+    feedback(error.message || "Sign-in could not be verified.");
   } finally {
+    busy = false;
     submit.disabled = false;
   }
 });
 </script>
 </body>
 </html>
+
