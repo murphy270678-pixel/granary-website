@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coffee in Portree | Coffee &amp; Drinks Menu | The Granary</title>
-  <meta name="description" content="Looking for coffee in Portree? View espresso, flat white, latte, cappuccino, tea and iced coffee at The Granary on Somerled Square, plus our full drinks menu.">
+  <meta name="description" content="Looking for coffee in Portree? View espresso, flat white, latte, cappuccino, tea, iced coffee and winter hot chocolates at The Granary on Somerled Square, plus our full drinks menu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://granaryportree.uk/menus.html">
   <meta property="og:title" content="Coffee in Portree | The Granary Drinks Menu">
-  <meta property="og:description" content="Espresso, flat white, latte, cappuccino, tea, iced coffee and drinks at The Granary on Somerled Square in Portree.">
+  <meta property="og:description" content="Espresso, flat white, latte, cappuccino, tea, iced coffee, winter hot chocolates and drinks at The Granary on Somerled Square in Portree.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://granaryportree.uk/menus.html">
   <script type="application/ld+json">
@@ -23,7 +23,7 @@
         "image": "https://granaryportree.uk/portree-harbour.jpg",
         "telephone": "+44 1478 612873",
         "priceRange": "££",
-        "servesCuisine": ["Coffee", "Tea", "Cafe", "Breakfast", "Lunch"],
+        "servesCuisine": ["Coffee", "Tea", "Cafe", "Lunch"],
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "Somerled Square",
@@ -436,6 +436,12 @@
       color: #16241f;
       font-weight: 850;
     }
+    .hot-choc-grid { gap: clamp(22px, 4vw, 48px); }
+    .hot-choc-option { padding-bottom: 12px; }
+    .hot-choc-option h4 { margin: 0; font-size: 1rem; font-weight: 750; }
+    .hot-choc-option .item { align-items: baseline; }
+    .hot-choc-option .note { margin-top: 4px; }
+    #hot-chocolate { scroll-margin-top: 16px; }
   </style>
 </head>
 <body>
@@ -452,13 +458,14 @@
     </div>
   </header>
 
-  <main>
+  <main id="menu">
     <section class="hero">
       <h1>Coffee in Portree</h1>
-      <p class="lead">Espresso, flat white, latte, cappuccino, tea and iced coffee at The Granary on Somerled Square, plus soft drinks, wine, beer, cider, gin and whisky.</p>
+      <p class="lead">Espresso, flat white, latte, cappuccino, tea, iced coffee and winter hot chocolates at The Granary on Somerled Square, plus soft drinks, wine, beer, cider, gin and whisky.</p>
       <div class="menu-nav" aria-label="Menu sections">
         <a class="button" href="food-menu.html">Food menu</a>
         <a class="button" href="#coffee">Coffee</a>
+        <a class="button" href="#hot-chocolate">Hot Chocolates</a>
         <a class="button" href="#drinks">Drinks</a>
         <a class="button" href="#wine">Wine</a>
         <a class="button" href="#perfect-serve-gins">Perfect Serve Gins</a>
@@ -470,7 +477,7 @@
         <h2 id="portree-coffee-heading">A central Portree coffee stop</h2>
       </div>
       <p class="lead">Meet for coffee in the centre of Portree or stop by before exploring the Isle of Skye. Choose from classic espresso drinks, tea and iced coffee, with oat milk and extra shots available.</p>
-      <p class="note">Find us on Somerled Square, Portree, Isle of Skye, IV51 9EH. Hungry? See our <a href="food-menu.html">breakfast and lunch menu</a> for soup, toasties and sides.</p>
+      <p class="note">Find us on Somerled Square, Portree, Isle of Skye, IV51 9EH. Hungry? See our <a href="food-menu.html">food menu</a> for soup, toasties and sides.</p>
     </section>
 
     <section class="menu-section" id="coffee">
@@ -515,6 +522,56 @@
           <div class="item"><span>Extra Shot</span><span class="price">£0.75</span></div>
           <div class="item"><span>Syrup</span><span class="price">£0.65</span></div>
           <p class="note">Caramel, vanilla, hazelnut and gingerbread.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="menu-section" id="hot-chocolate" aria-labelledby="hot-chocolate-heading">
+      <div class="section-head">
+        <h2 id="hot-chocolate-heading">Winter Hot Chocolates</h2>
+      </div>
+      <div class="grid hot-choc-grid">
+        <div class="hot-choc-group">
+          <h3>Hot Chocolates</h3>
+          <div class="hot-choc-option">
+            <div class="item"><h4>Hazelnut Praline</h4><span class="price">£5.75</span></div>
+            <p class="note">Milk chocolate, hazelnut syrup, whipped cream, chocolate &amp; hazelnut sauce and a Bolero wafer stick.</p>
+          </div>
+          <div class="hot-choc-option">
+            <div class="item"><h4>Black Forest</h4><span class="price">£5.75</span></div>
+            <p class="note">Dark chocolate, cherry syrup, whipped cream, dark chocolate curls and a black cherry.</p>
+          </div>
+          <div class="hot-choc-option">
+            <div class="item"><h4>After 8</h4><span class="price">£5.75</span></div>
+            <p class="note">Dark chocolate, mint syrup, whipped cream, chocolate drizzle and After 8 Mints.</p>
+          </div>
+          <div class="hot-choc-option">
+            <div class="item"><h4>Gingerbread</h4><span class="price">£5.75</span></div>
+            <p class="note">Milk chocolate, gingerbread syrup, whipped cream, gingerbread biscuit crumbs and a marshmallow.</p>
+          </div>
+          <div class="hot-choc-option">
+            <div class="item"><h4>Mince Pie</h4><span class="price">£5.75</span></div>
+            <p class="note">Milk chocolate, mince pie syrup, whipped cream, served with a hot mince pie.</p>
+          </div>
+        </div>
+        <div class="hot-choc-group">
+          <h3>Boozy Hot Chocolates</h3><p class="note">Contains alcohol.</p>
+          <div class="hot-choc-option">
+            <div class="item"><h4>Baileys Hot Chocolate</h4><span class="price">£6.95</span></div>
+            <p class="note">Milk chocolate, Baileys, whipped cream, chocolate &amp; hazelnut sauce and chocolate curls.</p>
+          </div>
+          <div class="hot-choc-option">
+            <div class="item"><h4>Amaretto &amp; Cherry</h4><span class="price">£6.95</span></div>
+            <p class="note">Dark chocolate, Amaretto, cherry syrup, whipped cream, chocolate curls and a black cherry.</p>
+          </div>
+          <div class="hot-choc-option">
+            <div class="item"><h4>Frangelico Hazelnut</h4><span class="price">£6.95</span></div>
+            <p class="note">Milk chocolate, Frangelico hazelnut liqueur, whipped cream, chocolate &amp; hazelnut sauce and a wafer stick.</p>
+          </div>
+          <div class="hot-choc-option">
+            <div class="item"><h4>Vanilla 43</h4><span class="price">£6.95</span></div>
+            <p class="note">White chocolate, Licor 43, vanilla syrup, whipped cream, caramel drizzle and cinnamon.</p>
+          </div>
         </div>
       </div>
     </section>

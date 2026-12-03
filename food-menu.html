@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lunch in Portree | Soup, Toasties &amp; Breakfast | The Granary</title>
-  <meta name="description" content="Looking for lunch in Portree? See The Granary's current menu of homemade soup, hot toasties, breakfast, pastries and sides on Somerled Square.">
+  <title>Lunch in Portree | Soup, Toasties &amp; Sides | The Granary</title>
+  <meta name="description" content="Looking for lunch in Portree? See The Granary's current menu of soup, hot toasties, lunch deals and sides on Somerled Square.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://granaryportree.uk/food-menu.html">
   <meta property="og:title" content="Lunch in Portree | The Granary Food Menu">
-  <meta property="og:description" content="Soup of the day, hot toasties, breakfast and sides at The Granary on Somerled Square in Portree.">
+  <meta property="og:description" content="Soup of the day, hot toasties, lunch deals and sides at The Granary on Somerled Square in Portree.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://granaryportree.uk/food-menu.html">
   <script type="application/ld+json">
@@ -23,7 +23,7 @@
         "image": "https://granaryportree.uk/portree-harbour.jpg",
         "telephone": "+44 1478 612873",
         "priceRange": "££",
-        "servesCuisine": ["Cafe", "Breakfast", "Lunch", "Soup", "Toasties"],
+        "servesCuisine": ["Cafe", "Lunch", "Soup", "Toasties"],
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "Somerled Square",
@@ -37,13 +37,13 @@
       {
         "@type": "Menu",
         "@id": "https://granaryportree.uk/food-menu.html#menu",
-        "name": "The Granary breakfast and lunch menu",
+        "name": "The Granary food menu",
         "url": "https://granaryportree.uk/food-menu.html",
         "hasMenuSection": [
-          { "@type": "MenuSection", "name": "Breakfast", "description": "Porridge, toast and pastries." },
           { "@type": "MenuSection", "name": "Soup", "description": "Soup of the day served with a roll and butter." },
           { "@type": "MenuSection", "name": "Toasties", "description": "Hot toasties served with coleslaw." },
-          { "@type": "MenuSection", "name": "Sides", "description": "Skinny fries and mozzarella sticks." }
+          { "@type": "MenuSection", "name": "Toastie combos", "description": "The Classic Combo and any toastie with fries or soup." },
+          { "@type": "MenuSection", "name": "Sides", "description": "Skinny fries, truffle and Parmesan fries, mozzarella sticks and haggis bon bons." }
         ]
       },
       {
@@ -429,45 +429,24 @@
     </div>
   </header>
 
-  <main>
+  <main id="menu">
     <section class="hero">
       <h1>Lunch in Portree</h1>
-      <p class="lead">Homemade soup, hot toasties, breakfast and sides at The Granary, a central Portree cafe on Somerled Square.</p>
+      <p class="lead">Soup of the day, hot toasties, lunch deals and sides at The Granary on Somerled Square.</p>
       <div class="menu-nav" aria-label="Food menu sections">
-        <a class="button" href="#breakfast">Breakfast</a>
         <a class="button" href="#soup">Soup</a>
         <a class="button" href="#toasties">Toasties</a>
         <a class="button" href="#sides">Sides</a>
+        <a class="button" href="menus.html#hot-chocolate">Hot Chocolates</a>
       </div>
     </section>
 
     <section class="menu-section" aria-labelledby="portree-cafe-heading">
       <div class="section-head">
-        <h2 id="portree-cafe-heading">Breakfast and lunch in central Portree</h2>
+        <h2 id="portree-cafe-heading">Lunch in central Portree</h2>
       </div>
       <p class="lead">Winter café hours are 11am–4pm, Monday to Friday. The café is closed 9–24 January 2027 inclusive. Our soup changes daily and every toastie is served hot with coleslaw.</p>
-      <p class="note">Find us on Somerled Square, Portree, Isle of Skye, IV51 9EH. Looking for a drink too? See our <a href="menus.html#coffee">coffee menu</a>.</p>
-    </section>
-
-    <section class="menu-section" id="breakfast">
-      <div class="section-head">
-        <h2>Breakfast</h2>
-      </div>
-      <div class="grid">
-        <div>
-          <h3>Porridge</h3>
-          <div class="item"><span>Traditional - served with brown sugar</span><span class="price">£4.95</span></div>
-          <div class="item"><span>Warm Cinnamon Apple &amp; Maple</span><span class="price">£6.95</span></div>
-          <div class="item"><span>Banana, Peanut Butter &amp; Honey</span><span class="price">£6.95</span></div>
-        </div>
-        <div>
-          <h3>On Toast</h3>
-          <div class="item"><span>Butter &amp; Jam</span><span class="price">£3.75</span></div>
-          <div class="item"><span>Smashed Avocado &amp; Feta</span><span class="price">£6.95</span></div>
-          <div class="item"><span>Mature Cheddar &amp; Baked Beans</span><span class="price">£5.95</span></div>
-        </div>
-      </div>
-      <p class="note"><strong>Pastries</strong> - see our counter for today's selection.</p>
+      <p class="note">Find us on Somerled Square, Portree, Isle of Skye, IV51 9EH. Looking for a drink too? See our <a href="menus.html#coffee">coffee menu</a> or <a href="menus.html#hot-chocolate">hot chocolate menu</a>.</p>
     </section>
 
     <section class="menu-section" id="soup">
@@ -487,16 +466,18 @@
         <div>
           <div class="item"><span>Ham, Emmental &amp; Dijon</span><span class="price">£9.95</span></div>
           <div class="item"><span>Tuna Melt &amp; Red Onion</span><span class="price">£9.95</span></div>
-          <div class="item"><span>Pastrami, Brie &amp; Hot Honey</span><span class="price">£9.95</span></div>
+          <div class="item"><span>Haggis, Brie &amp; Chilli Jam</span><span class="price">£9.95</span></div>
         </div>
         <div>
           <div class="item"><span>Mozzarella, Sun-dried Tomato &amp; Pesto</span><span class="price">£9.95</span></div>
-          <div class="item"><span>Bacon, Brie &amp; Chilli Jam</span><span class="price">£9.95</span></div>
+          <div class="item"><span>Bacon, Brie &amp; Cranberry</span><span class="price">£9.95</span></div>
           <div class="item"><span>Pulled Pork, Mature Cheddar &amp; Red Onion</span><span class="price">£9.95</span></div>
         </div>
       </div>
       <div class="item"><strong>The Classic Combo</strong><span class="price">£10.00</span></div>
       <p class="note">Golden mature cheddar toastie served with a small bowl of Heinz tomato soup.</p>
+      <div class="item"><strong>Any Toastie + Fries or Soup</strong><span class="price">£12.00</span></div>
+      <p class="note">Served with a small portion of skinny fries or a cup of today’s soup.</p>
     </section>
 
     <section class="menu-section" id="sides">
@@ -504,7 +485,9 @@
         <h2>Sides</h2>
       </div>
       <div class="item"><span>Skinny Fries</span><span class="price">£4.50</span></div>
-      <div class="item"><span>Mozzarella Sticks</span><span class="price">£4.95</span></div>
+      <div class="item"><span>Truffle &amp; Parmesan Fries</span><span class="price">£5.95</span></div>
+      <div class="item"><span>Mozzarella Sticks</span><span class="price">£6.95</span></div>
+      <div class="item"><span>Haggis Bon Bons with Peppercorn Sauce</span><span class="price">£5.95</span></div>
     </section>
   </main>
 
