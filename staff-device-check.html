@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qszW0nVbjD+h5WmJ3aQsNAMqKy+SFg8loXp9uBUp9iw='; style-src 'unsafe-inline'; connect-src https://gwyvgtyjvejhulxsvhca.supabase.co; form-action 'none'; base-uri 'none'">
+<title>The Granary | Staff device check</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#202820;background:#f4f0e6}body{margin:0;padding:32px 16px}main{max-width:440px;margin:4vh auto;background:#fffdf8;padding:clamp(20px,5vw,32px);border:1px solid #d9d3c4;border-radius:16px}h1{font-size:2rem;margin:0 0 10px;line-height:1.1}p{line-height:1.55;margin:0 0 20px}.eyebrow{font-size:.82rem;letter-spacing:.12em;font-weight:750;margin-bottom:8px}label{display:block;font-weight:700;margin-top:15px}input{box-sizing:border-box;width:100%;padding:.8em;border:1px solid #777;border-radius:8px;margin-top:5px;font-size:1rem;background:white}button{width:100%;padding:.85em;border:0;border-radius:8px;background:#245442;color:white;font:inherit;font-weight:750;margin-top:18px}button:disabled{opacity:.55}#status{margin-top:16px;font-weight:700}input:focus-visible,button:focus-visible{outline:3px solid #ae681f;outline-offset:2px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">THE GRANARY · STAFF ONLY</p>
+<h1>Check this device</h1>
+<p>Use the separate device setup code and your usual staff PIN. This check won’t open or change any bookings.</p>
+<form id="device-form" autocomplete="off" method="post">
+<label for="setup-code">Device setup code</label>
+<input id="setup-code" type="password" minlength="12" maxlength="64" autocomplete="off" required>
+<label for="staff-pin">Usual staff PIN</label>
+<input id="staff-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required>
+<button type="submit">Check staff sign-in</button>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<noscript>JavaScript is required to check this device. No information has been sent.</noscript>
+</main>
+<script>
+const endpoint = "https://gwyvgtyjvejhulxsvhca.supabase.co/functions/v1/granary-booking-v2";
+const publicKey = "sb_publishable_Fs8UjApX4q8xYpmnSSedsA_tb3VMn90";
+const form = document.getElementById("device-form");
+const code = document.getElementById("setup-code");
+const pin = document.getElementById("staff-pin");
+const status = document.getElementById("status");
+const submit = form.querySelector("button");
+async function request(body) {
+  const response = await fetch(endpoint, {
+    method:"POST",cache:"no-store",credentials:"omit",
+    headers:{apikey:publicKey,"Content-Type":"application/json"},
+    body:JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok) throw new Error(result.error || "Could not verify staff sign-in.");
+  return result;
+}
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  submit.disabled = true;
+  status.textContent = "Checking…";
+  try {
+    const {deviceToken,unlockToken} = await request({action:"staff_pair",setupCode:code.value,pin:pin.value});
+    code.value = "";
+    pin.value = "";
+    await request({action:"staff_session",deviceToken,unlockToken});
+    localStorage.setItem("granaryStaffDeviceV2",deviceToken);
+    sessionStorage.setItem("granaryStaffSessionV2",unlockToken);
+    form.hidden = true;
+    status.textContent = "Staff sign-in verified. No bookings were opened or changed.";
+  } catch(error) {
+    code.value = "";
+    pin.value = "";
+    status.textContent = error.message || "Sign-in could not be verified.";
+    code.focus();
+  } finally {
+    submit.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
