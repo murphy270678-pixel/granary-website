@@ -1,0 +1,176 @@
+*{box-sizing:border-box}
+:root{--pine:#143e34;--sage:#50735f;--line:#d7dfd6;--paper:#faf9f4;--muted:#51635b;--serif:Georgia,"Times New Roman",serif}
+body{margin:0;background:var(--paper);color:var(--pine);font:16px/1.55 Arial,sans-serif}
+.wrap{width:min(1240px,89%);margin:auto}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:var(--sage)}
+button,input,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:0;background:none}
+:focus-visible{outline:3px solid #b36430;outline-offset:4px}
+[hidden],.hidden,.date-warning,.confirmation,#menuToggle{display:none!important}
+.confirmation.active,.date-warning.active{display:block!important}
+svg{width:21px;height:21px;flex:none}
+header{border-bottom:1px solid var(--line);position:relative;z-index:2}
+.bar,nav,.brand,.primary,.actions,.link,.kicker,figcaption,.hours,.hours>div,.book-head,.price-summary,.amount-due,footer .wrap{display:flex;align-items:center}
+.bar,.book-head,.price-summary,.amount-due{justify-content:space-between}
+.bar{height:88px}
+.brand,nav a,.primary,.link,footer a{text-decoration:none}
+.brand{font:600 32px var(--serif);letter-spacing:-1.7px;gap:7px;white-space:nowrap}
+.brand svg{height:43px;width:32px}
+nav,footer .wrap{gap:clamp(18px,2.6vw,42px);font-size:15px}
+nav a:hover,footer a:hover,.link:hover{text-decoration:underline}
+nav svg{width:14px;height:14px;vertical-align:middle}
+.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:14px;border-radius:40px;background:var(--pine);color:white;text-decoration:none;font-size:15px;font-weight:600;padding:0 25px;min-height:54px;transition:background .18s}
+.primary:hover,.secondary:hover{background:#295c48;color:white}
+.primary:disabled{opacity:.55;cursor:default}
+.bar .primary{min-height:44px;padding:0 20px;font-size:14px;gap:9px}
+.bar .primary svg{width:18px}
+.hero{display:grid;grid-template-columns:46% 52%;gap:2%;align-items:center;margin:48px auto 36px}
+.kicker{gap:8px;color:#93502d;text-transform:uppercase;letter-spacing:2.1px;font-size:12px;font-weight:bold}
+.kicker svg{width:17px}
+h1,h2{font:normal clamp(36px,3.4vw,52px)/1.05 var(--serif);letter-spacing:-.047em;margin:0}
+h1{font-size:min(5.76vw,80px);line-height:1;margin:23px 0}
+em{color:var(--sage)}
+p{color:var(--muted)}
+.hero p{font-size:clamp(17px,1.35vw,20px);max-width:455px;text-wrap:pretty;margin:0}
+strong{color:var(--pine)}
+.actions{gap:clamp(15px,2vw,32px);margin-top:32px}
+.link{display:inline-flex;gap:7px;font-size:15px;font-weight:600}
+.link svg{width:17px}
+figure{margin:0;position:relative;height:clamp(390px,32vw,480px);border-radius:22px;overflow:hidden}
+figure img{width:100%;height:100%;object-fit:cover;object-position:55% center}
+figcaption{position:absolute;inset:auto 0 0;padding:58px 24px 19px;color:white;background:linear-gradient(transparent,#041c20ad);font-size:14px;gap:6px}
+figcaption svg{width:16px}
+.hours{border-block:1px solid var(--line);padding:24px 0;margin-bottom:38px}
+.hours>div{gap:18px;flex:1;padding-left:4%}
+.hours>div:first-child{padding-left:1%;flex:.78}
+.hours>div+div{border-left:1px solid var(--line)}
+.hours>div:last-child{flex:1.23}
+.hours svg:not(.link svg){width:30px;height:30px;stroke-width:1.35;color:var(--sage)}
+.hours span{display:block;color:var(--muted);font-size:15px}
+.hours .link{margin-left:auto}
+.panel{background:#fff;border:1px solid #dfe4dc;box-shadow:0 7px 32px #233c2810;border-radius:24px;padding:clamp(24px,3.4vw,50px);scroll-margin:20px}
+#bookingForm{scroll-margin-top:54px}
+.book-head span{font-size:14px;background:#e6eee3;padding:6px 15px;border-radius:24px;font-weight:bold;white-space:nowrap}
+.choices,.contact,.questions,.visit{display:grid;gap:5%;grid-template-columns:1fr 1fr}
+.choices{grid-template-columns:1fr 1.2fr .68fr;gap:3%;margin:26px 0 15px}
+.field label,.price-summary span{display:block;font-size:15px;font-weight:600;margin-bottom:7px}
+input:not([type=checkbox]),textarea,.item-option{border:1px solid #c7d2c9;border-radius:10px;background:white;min-width:0;width:100%;height:50px;padding:10px 14px}
+input[type=date]{display:block;-webkit-appearance:none;text-align:left}
+textarea{height:90px;resize:vertical}
+.item-options{display:flex;gap:8px}
+.item-option{font-weight:bold;padding:0}
+.item-option:hover{background:var(--paper)}
+.item-option.active{background:var(--pine);color:white;border-color:var(--pine)}
+.price-summary,.amount-due{background:#eff3ed;padding:16px 20px;border-radius:12px}
+.price-summary span{margin:0}
+.price-summary strong,.amount-due strong{font-size:28px;letter-spacing:-1px}
+.form-note,.availability,.date-warning,.helper-text,.terms,.terms-details{font-size:14px;margin:5px 0}
+.helper-text{color:#586860;font-size:13px}
+.closed,.date-warning{color:#932f20;font-weight:bold}
+.contact{border-top:1px solid var(--line);padding-top:28px;margin-top:27px}
+h3{font-size:22px;letter-spacing:-.6px;margin:0 0 16px}
+.contact .field+.field,#exactItemsField{margin-top:16px}
+.review{align-self:start;background:var(--paper);padding:28px;border-radius:15px}
+.terms{display:flex;gap:10px;align-items:start;margin:20px 0}
+#terms{width:20px;height:20px;margin:0;flex:none;accent-color:var(--pine)}
+.review button{width:100%;margin-top:14px}
+details{border-top:1px solid var(--line)}
+.terms-details{margin-top:18px;border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;gap:18px;align-items:center;font-weight:bold;justify-content:space-between;padding:17px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font:24px Arial}
+details[open] summary:after{content:'−'}
+details p{margin:0 0 20px}
+.confirmation{text-align:center;max-width:580px;margin:auto;overflow-wrap:anywhere}
+.ref{font-size:42px;letter-spacing:4px;margin-top:16px}
+.amount-due{margin:20px 0}
+.visit,.questions{padding:6% 5%;margin:46px auto}
+.visit{background:#e7eee4;border-radius:22px}
+.visit h2{margin-top:14px}
+.visit p{max-width:420px}
+.visit .link{margin-right:18px}
+.questions{grid-template-columns:34% 61%;margin-top:0;padding-top:20px}
+footer{background:var(--pine);color:white}
+footer .wrap{padding:45px 0;flex-wrap:wrap}
+footer .brand{margin-right:auto}
+footer a:hover{color:white}
+@media(max-width:1100px){
+.wrap{width:92%}.hours>div{padding-left:2%;gap:12px}.hours .link{display:none}.hours>div:last-child{flex:.85}
+.actions{gap:14px}.actions .primary{padding:0 16px;gap:6px}.price-summary{padding:12px}.brand{font-size:28px}nav{font-size:14px}
+}
+@media(max-width:940px){
+#menuToggle{display:grid!important;place-items:center;order:3;width:42px;height:44px}
+.bar .primary{margin-left:auto}.bar{gap:9px;height:74px}
+nav{display:none;position:absolute;top:100%;left:0;width:100%;background:var(--paper);box-shadow:0 14px 16px #0001;padding:10px 5% 20px}
+#menuToggle[aria-expanded=true]+nav{display:grid;gap:0}
+nav a{padding:13px 0;border-top:1px solid var(--line)}
+.actions .link{display:none}
+figure{height:360px}.hero{margin:32px auto}
+.hours>div{font-size:14px}.hours span{font-size:13px}
+.choices{grid-template-columns:1fr 1.2fr;gap:16px}.price-summary{grid-column:1/-1;padding:6px 16px}
+.price-summary strong{font-size:23px}.review{padding:18px}
+}
+@media(max-width:740px){
+.wrap{width:90%}.hero,.choices,.contact,.visit,.questions{grid-template-columns:100%;gap:22px}
+.brand{font-size:25px;gap:4px;letter-spacing:-1.3px}.brand svg{width:23px;height:34px}
+.bar{height:67px;gap:3px}.bar .primary{min-height:38px;font-size:13px;padding:0 14px}.bar .primary svg{display:none}
+#menuToggle{margin-right:-8px}
+.hero{margin:29px auto 20px}.kicker{font-size:10px;letter-spacing:1.7px}
+h1{font-size:min(12.3vw,68px);margin:14px 0}
+.hero p{font-size:16px;max-width:100%}.actions{margin-top:20px;gap:16px}
+.actions .primary{min-height:47px;font-size:14px}
+.actions .link{display:inline-flex;font-size:13px;gap:3px}
+figure{height:clamp(175px,49vw,305px);border-radius:15px}
+figcaption{font-size:12px;padding:32px 13px 10px}
+.hours{display:grid;gap:12px;padding:17px 0;margin-bottom:22px}
+.hours>div,.hours>div:first-child{padding:0;gap:10px;border:0!important}
+.hours section{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+.hours svg:not(.link svg){width:20px;height:20px}
+.hours span{text-align:right}
+.panel{padding:22px 17px;border-radius:16px}
+#bookingForm{scroll-margin-top:30px}
+.book-head{display:block}.book-head span{display:none}
+h2{font-size:clamp(26px,7.6vw,36px)}
+.choices{margin-top:18px;gap:14px}
+.contact{padding-top:20px}
+.review{margin:0 -8px;padding:17px 12px}
+.visit,.questions{padding:25px 18px;margin:26px auto}
+.questions{padding-inline:0}
+footer .wrap{display:grid;gap:15px}
+}
+@media(max-width:380px){
+.brand{font-size:22px}.bar .primary{padding:0 10px;font-size:12px}.actions .link{display:none}.actions .primary{width:100%;justify-content:space-between}
+.hours section{flex-wrap:wrap;gap:0 6px}.hours span{text-align:left}
+}
+.hero strong{white-space:nowrap}
+#orderReview{margin:0 0 12px;color:var(--sage)}
+.subpage{display:grid;gap:26px;padding:45px 0 64px}
+.subpage>section{min-width:0;scroll-margin:20px}
+.subpage .lead{font-size:18px;max-width:740px}
+.subpage h1{margin:12px 0}
+.subpage h2{font-size:clamp(30px,3.2vw,46px)}
+.subpage h2 small{font:16px Arial;letter-spacing:0}
+.subpage .grid,.softs,.wine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 6%}
+.subpage .highlights{grid-template-columns:repeat(3,1fr);gap:5%}
+.card{border-top:1px solid var(--line);padding:22px 0}
+.card h2{font-size:30px}
+.menu-nav{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 8px}
+.menu-nav a{background:#e6eee3;border-radius:26px;text-decoration:none;padding:10px 19px;font-weight:bold;font-size:15px}
+.menu-nav a:hover{background:var(--pine);color:#fff}
+.section-head{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.section-head p,h4{margin:0}
+.item{display:flex;justify-content:space-between;gap:15px;margin:12px 0;font-size:17px}
+.price,.sizes,.serve-tags{font-weight:bold;color:var(--sage);font-variant-numeric:tabular-nums}
+.price{white-space:nowrap}
+.note,.wine-item p,.serve-item p{margin:4px 0 14px}
+.softs{gap:10px}.grid+h3,.serve-item{margin-top:28px}
+@media(max-width:740px){
+.subpage{padding:22px 0 32px;gap:18px}
+.subpage .grid,.wine,.softs{display:block}
+.subpage .grid h3,.wine-item{margin-top:22px}
+.item,.subpage .lead{font-size:16px}
+.menu-nav a{font-size:14px;padding:10px 14px}
+}
+.wine h3{grid-column:1/-1;margin:16px 0 0}.wine-item p{margin-bottom:5px}
