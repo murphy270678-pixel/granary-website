@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+  const granaryReturn=location.hash.match(/^#(receipt|cancel)=([0-9a-f-]{36})$/);
+  if(granaryReturn){
+    history.replaceState({granaryReturn},'',location.pathname);
+  }
+</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T84HDC3Y6C"></script>
 <script>
@@ -43,7 +49,7 @@
     },
     "areaServed": ["Portree", "Isle of Skye"],
     "priceRange": "£7 per item",
-    "description": "Luggage storage in Portree at The Granary. Drop off from 10:00am, collect by 4:30pm, and pay in person at drop-off.",
+    "description": "Luggage storage in Portree at The Granary. Monday to Friday, 10am–4:30pm until March 2027 and 8am–5pm from 1 March 2027.",
     "makesOffer": {
       "@type": "Offer",
       "name": "Same-day luggage storage",
@@ -55,7 +61,14 @@
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
       "opens": "10:00",
-      "closes": "16:30"
+      "closes": "16:30",
+      "validThrough": "2027-02-28"
+    }, {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "validFrom": "2027-03-01",
+      "opens": "08:00",
+      "closes": "17:00"
     }]
   }
   </script>
@@ -86,7 +99,7 @@
         "name": "How much does luggage storage cost?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Luggage storage costs £7 per item. Payment is made when you arrive to drop off your luggage."
+          "text": "Luggage storage costs £7 per item. Pay online when you book. Show your confirmation when you arrive."
         }
       },
       {
@@ -134,7 +147,7 @@
         "name": "Can I leave my luggage while hiking on Skye?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Whether you are heading to the Old Man of Storr, the Quiraing, the Fairy Pools or simply exploring Portree, you can leave your luggage with us and collect it by 4:30pm."
+          "text": "Yes. Whether you are heading to the Old Man of Storr, the Quiraing, the Fairy Pools or simply exploring Portree, you can leave your luggage with us and collect it the same day."
         }
       },
       {
@@ -150,7 +163,7 @@
         "name": "What happens when I arrive?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Tell a member of staff you have a luggage storage booking. We will check your booking, count your items, take payment, tag each item and store your luggage securely."
+          "text": "Tell a member of staff you have a luggage storage booking. We will check your booking, count your items, check payment, tag each item and store your luggage securely."
         }
       },
       {
@@ -158,7 +171,7 @@
         "name": "What time do I need to collect my luggage?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "All luggage must be collected by 4:30pm on the same day. If you are running late, please contact us as soon as possible."
+          "text": "Collect on the same day by 4:30pm for dates through February 2027, or by 5pm from 1 March 2027. If you are running late, please contact us as soon as possible."
         }
       },
       {
@@ -2037,7 +2050,7 @@
               <a class="secondary" href="food-menu.html">See the menu</a>
               <a class="secondary" href="https://www.google.com/maps/dir/?api=1&amp;destination=The%20Granary%2C%20Somerled%20Square%2C%20Portree%2C%20IV51%209EH" target="_blank" rel="noopener">Get directions</a>
             </div>
-            <div class="service-strip" aria-label="Winter hours for café and luggage storage">
+            <div class="service-strip" aria-label="Hours for café and luggage storage">
               <div>
                 <span>Café</span>
                 <strong>11am–4pm</strong>
@@ -2045,7 +2058,8 @@
               </div>
               <div>
                 <span>Luggage storage</span>
-                <strong>10am–4:30pm</strong>
+                <strong id="luggageRange">10am–4:30pm</strong>
+                <small class="service-detail" id="laterHours">8am–5pm from 1 March 2027</small>
                 <small class="service-detail">£7 per item</small>
               </div>
             </div>
@@ -2055,8 +2069,8 @@
 	            <p class="search-copy">Useful before check-in, after check-out, between buses, before a boat trip, or before heading to the Old Man of Storr, the Quiraing and other Skye day trips.</p>
 	            <div class="steps" aria-label="Booking steps">
               <div class="step">Choose how many items you need to store</div>
-              <div class="step">Collect your confirmation email</div>
-              <div class="step">Pay in person at The Granary</div>
+              <div class="step">Pay online with Stripe</div>
+              <div class="step">Show your confirmation at The Granary</div>
             </div>
 	            <div class="feature-prompts" aria-label="Day out options">
 	              <div class="cafe-prompt guide-prompt" aria-label="Skye guide">
@@ -2067,7 +2081,7 @@
 	            </div>
 	            <section class="seo-section" aria-label="Portree luggage storage details">
 	              <h2>Bag storage near Portree town centre</h2>
-	              <p>The Granary is a simple place to leave luggage in Portree for the day. Book online, bring your bags to staff, pay at drop-off, then collect by 4:30pm.</p>
+	              <p>The Granary is a simple place to leave luggage in Portree for the day. Book and pay online, bring your bags to staff, then collect the same day.</p>
 	              <div class="seo-links">
 	                <a class="secondary" href="luggage-storage-portree.html">Luggage storage in Portree</a>
 	                <a class="secondary" href="bag-storage-isle-of-skye.html">Bag storage on Skye</a>
@@ -2079,7 +2093,7 @@
           <div class="panel booking-panel">
             <form id="bookingForm">
               <h2 id="bookingFormTitle">Book luggage storage</h2>
-              <p class="form-note" id="bookingFormNote">Drop off from 10:00am and collect by 4:30pm on your booking date.</p>
+              <p class="form-note" id="bookingFormNote">Choose a weekday to see storage times.</p>
               <p class="form-note">Luggage storage is closed from 9 to 24 January 2027 inclusive.</p>
               <div id="bookingAvailability" class="availability" aria-live="polite"></div>
               <div class="field" id="bookingDateField">
@@ -2087,7 +2101,7 @@
                 <input id="bookingDate" name="bookingDate" type="date" required>
               </div>
               <div id="fridayWarning" class="date-warning" aria-live="polite">
-                Friday bookings must be collected by 4:30pm. The Granary is closed on Saturday, so items cannot be left overnight.
+                Collect your bags on Friday. The Granary is closed on Saturday, so items cannot be left overnight.
               </div>
               <div class="field">
                 <label for="customerName">Name</label>
@@ -2151,6 +2165,7 @@
                 <label for="notes">Notes <span aria-hidden="true">(optional)</span></label>
                 <textarea id="notes" name="notes" maxlength="1000" placeholder="Large cases, pushchair, fragile items..."></textarea>
               </div>
+              <p class="form-note" id="refundInfo" aria-live="polite"></p>
               <details class="terms-details">
                 <summary>Storage terms</summary>
                 <h3>THE GRANARY LUGGAGE STORAGE</h3>
@@ -2158,8 +2173,9 @@
                 <ul>
                   <li>£7 per item.</li>
                   <li>Same-day storage only.</li>
-                  <li>Payment is due when luggage is accepted.</li>
-                  <li>All items must be collected by 4:30pm.</li>
+                  <li>Pay online when booking. Your booking is confirmed once payment is verified.</li>
+                  <li>Collect by 4:30pm through February 2027 or by 5pm from 1 March 2027.</li>
+                  <li>Cancel at least 24 hours before drop-off opens on your storage date for a full refund. Email contact@granaryportree.uk with your booking reference and date.</li>
                   <li>Luggage is stored in a locked staff-only area.</li>
                   <li>CCTV covers the entrance to the storage area.</li>
                   <li>A booking reference or claim ticket is required for collection.</li>
@@ -2175,22 +2191,22 @@
               </details>
               <label class="terms">
                 <input id="terms" name="terms" type="checkbox" required>
-                <span id="termsText">I accept The Granary luggage storage terms and understand payment is due when luggage is accepted.</span>
+                <span id="termsText">I accept The Granary luggage storage terms and understand I will pay online.</span>
               </label>
               <p class="helper-text">Booking takes less than 60 seconds.</p>
-              <button class="primary" type="submit">Submit booking</button>
+              <button class="primary" type="submit">Pay online</button>
             </form>
 
             <div id="confirmation" class="confirmation" aria-live="polite">
-              <h2>Booking received</h2>
+              <h2>Booking confirmed</h2>
               <p>Please show this reference to staff when you arrive.</p>
               <div id="confirmationRef" class="ref"></div>
               <div id="confirmationSummary"></div>
               <div class="amount-due">
-                <span id="paymentDueLabel">Total due at drop-off</span>
+                <span id="paymentDueLabel">Paid online</span>
                 <strong id="confirmationTotal">£7</strong>
               </div>
-              <p class="payment-note" id="paymentInstruction">Staff will confirm the number of items and take payment before storage.</p>
+              <p class="payment-note" id="paymentInstruction">Please keep your reference for collection.</p>
               <div class="confirmation-actions">
                 <button class="secondary" type="button" id="newBookingButton">New booking</button>
               </div>
@@ -2243,7 +2259,7 @@
               <div class="faq-item">
                 <h3>How much does luggage storage cost?</h3>
                 <p>Luggage storage costs <strong>£7 per item</strong>.</p>
-                <p>Payment is made when you arrive to drop off your luggage.</p>
+                <p>Pay online when you book. Show your confirmation when you arrive.</p>
               </div>
               <div class="faq-item">
                 <h3>Do I need to book in advance?</h3>
@@ -2275,7 +2291,7 @@
               </div>
               <div class="faq-item">
                 <h3>Can I leave my luggage while hiking on Skye?</h3>
-                <p>Yes. Whether you're heading to the Old Man of Storr, the Quiraing, the Fairy Pools or simply exploring Portree, you can leave your luggage with us and collect it by 4:30pm.</p>
+                <p>Yes. Whether you're heading to the Old Man of Storr, the Quiraing, the Fairy Pools or simply exploring Portree, you can leave your luggage with us and collect it the same day.</p>
               </div>
               <div class="faq-item">
                 <h3>Can I store valuable items?</h3>
@@ -2288,7 +2304,7 @@
                 <ul>
                   <li>Check your booking</li>
                   <li>Count your items</li>
-                  <li>Take payment</li>
+                  <li>Check your payment</li>
                   <li>Attach luggage tags</li>
                   <li>Store your luggage securely</li>
                 </ul>
@@ -2296,7 +2312,7 @@
               </div>
               <div class="faq-item">
                 <h3>What time do I need to collect my luggage?</h3>
-                <p>All luggage must be collected by 4:30pm on the same day. If you're running late, please contact us as soon as possible.</p>
+                <p>Collect on the same day by 4:30pm for dates through February 2027, or by 5pm from 1 March 2027. If you're running late, please contact us as soon as possible.</p>
               </div>
               <div class="faq-item">
                 <h3>Where is The Granary?</h3>
@@ -2338,7 +2354,28 @@ const STORAGE_KEY = "granaryHubBookings";
     const TAG_COUNT = 60;
     const DAILY_ITEM_CAPACITY = TAG_COUNT;
     const STAFF_REFRESH_MS = 30000;
-    const LUGGAGE_COLLECTION_DEADLINE = "16:30";
+function luggageHours(day) {
+  const extended = day >= '2027-03-01';
+  const start = extended ? '8am' : '10am', end = extended ? '5pm' : '4:30pm';
+  const close = extended ? '17:00' : '16:30';
+  const cutoff = extended ? '16:25' : '15:55';
+  const last = extended ? '4:25pm' : '3:55pm';
+  const timeZone='Europe/London';
+  const noon = new Date(day+'T12:00:00Z');
+  const offset = Number(noon.toLocaleTimeString('en-GB',{timeZone,hour:'2-digit',hourCycle:'h23'}))-12;
+  const deadline = noon.getTime()-((extended?4:2)+offset+24)*3600000;
+  const by = new Date(deadline).toLocaleString('en-GB',{timeZone,weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).replace(/ (am|pm)$/,'$1');
+  return {start,end,close,cutoff,last,deadline,by};
+}
+
+    function showHours(day) {
+      const info=document.getElementById('refundInfo');
+      if(!day||bookingMode==='lunch'){info.textContent='';return}
+      const h=luggageHours(day);
+      bookingFormNote.textContent='Drop off from '+h.start+' and collect by '+h.end+' on the same day. For same-day storage, book before '+h.last+'.';
+      if(collectionTimeInput)collectionTimeInput.value=h.close;
+      info.textContent=Date.now()>h.deadline?'The 24-hour full refund deadline has passed for this date.':'For a full refund, cancel by '+h.by+' (Portree time), 24 hours before drop-off opens.';
+    }
     const WINTER_CLOSURE_START = "2027-01-09";
     const WINTER_CLOSURE_END = "2027-01-24";
     const PORTREE_CLOCK = new Intl.DateTimeFormat("en-GB", {
@@ -2519,7 +2556,7 @@ const STORAGE_KEY = "granaryHubBookings";
     const BOOKING_SERVICE = `${SUPABASE_URL}/functions/v1/granary-booking-v2`;
     let publicAvailability = null;
     let availabilitySequence = 0;
-    let pendingBooking = null;
+    let pendingBooking = null, redirecting = false;
 
     async function publicBookingRequest(body) {
       const response = await fetch(BOOKING_SERVICE, {
@@ -2601,7 +2638,7 @@ const STORAGE_KEY = "granaryHubBookings";
     }
 
     async function createBooking(order) {
-      return publicBookingRequest({ action: "book", booking: order });
+      return publicBookingRequest({ action: "checkout", booking: { ...order, accepted: document.getElementById("terms").checked } });
     }
 
     async function saveBookingPatch(id, patch) {
@@ -2682,7 +2719,7 @@ const STORAGE_KEY = "granaryHubBookings";
 
     function bookingsClosedForDate(dateKey) {
       if (dateKey !== todayKey()) return false;
-      return portreeTime() >= LUGGAGE_COLLECTION_DEADLINE;
+      return portreeTime() >= luggageHours(dateKey).cutoff;
     }
 
     function collectionTimePassed(booking) {
@@ -2967,7 +3004,7 @@ const STORAGE_KEY = "granaryHubBookings";
       if (bookingFormNote) {
         bookingFormNote.textContent = lunchOnly
           ? "Choose your collection time, then pick the lunch items for each person."
-          : "Drop off from 10:00am and collect by 4:30pm on your booking date.";
+          : "Choose a weekday to see storage times.";
       }
       if (emailHelperText) {
         emailHelperText.textContent = lunchOnly
@@ -3075,10 +3112,10 @@ const STORAGE_KEY = "granaryHubBookings";
         };
       }
       return {
-        terms: "I accept The Granary luggage storage terms and understand payment is due when luggage is accepted.",
-        label: "Total due at drop-off",
-        summary: "Payment due at drop-off",
-        instruction: "Please show it when dropping off your luggage. Payment is due at drop-off."
+        terms: "I accept The Granary luggage storage terms and understand I will pay online.",
+        label: "Paid online",
+        summary: "Paid online",
+        instruction: "Please show it when dropping off your luggage. Nothing due at drop-off."
       };
     }
 
@@ -3127,10 +3164,11 @@ const STORAGE_KEY = "granaryHubBookings";
       if (!bookingForm || !bookingAvailability) return;
       const dateKey = selectedBookingDate();
       updateFridayWarning();
+      showHours(dateKey);
       const remaining = remainingItemCapacity(dateKey);
       const requested = selectedItemCount();
       const isClosed = bookingsClosedForDate(dateKey);
-      const isBlocked = isDateBlocked(dateKey);
+      const isBlocked = isDateBlocked(dateKey) || [0,6].includes(new Date(dateKey+"T12:00Z").getUTCDay());
       const submitButton = bookingForm.querySelector("button[type='submit']");
       const lunchErrors = lunchSelectionErrors();
       const luggageRequested = requested > 0;
@@ -3138,7 +3176,8 @@ const STORAGE_KEY = "granaryHubBookings";
         || lunchErrors.length > 0
         || (luggageRequested && (isBlocked || isClosed || remaining <= 0 || requested > remaining));
       bookingAvailability.classList.toggle("closed", unavailable);
-      submitButton.disabled = unavailable;
+      submitButton.disabled = unavailable || redirecting;
+      if (!redirecting) submitButton.textContent = requested ? 'Pay £' + requested*7 + ' with Stripe' : 'Pay online';
 
       if (luggageRequested && isWinterClosure(dateKey)) {
         bookingAvailability.textContent = "Luggage storage is closed 9–24 January inclusive.";
@@ -3149,7 +3188,7 @@ const STORAGE_KEY = "granaryHubBookings";
       } else if (luggageRequested && isBlocked) {
         bookingAvailability.textContent = `Luggage storage is unavailable on ${formatDate(dateKey)}${blockedReason(dateKey) ? `: ${blockedReason(dateKey)}` : "."}`;
       } else if (luggageRequested && (isClosed || (publicAvailability?.date === dateKey && publicAvailability.status === "closed_today"))) {
-        bookingAvailability.textContent = "Bookings for today are now closed. Items must be collected by 4:30pm.";
+        bookingAvailability.textContent = "Online bookings for today are now closed.";
       } else if (luggageRequested && remaining <= 0) {
         bookingAvailability.textContent = `Storage is currently full for ${formatDate(dateKey)}.`;
       } else if (luggageRequested && requested > remaining) {
@@ -3175,8 +3214,8 @@ const STORAGE_KEY = "granaryHubBookings";
         bookingDateInput.setCustomValidity("Bookings for today are now closed.");
       }
 
-      if (collectionTimeInput?.value && collectionTimeInput.value > LUGGAGE_COLLECTION_DEADLINE) {
-        collectionTimeInput.setCustomValidity("Items must be collected by 4:30pm.");
+      if (collectionTimeInput?.value && collectionTimeInput.value > luggageHours(dateKey).close) {
+        collectionTimeInput.setCustomValidity("Collect by "+luggageHours(dateKey).end+".");
       }
 
       if (selectedItemCount() > 0 && selectedItemCount() > remainingItemCapacity(dateKey)) {
@@ -3550,28 +3589,66 @@ const STORAGE_KEY = "granaryHubBookings";
       };
       const signature = JSON.stringify(order);
       if (pendingBooking?.signature !== signature) pendingBooking = { signature, id: crypto.randomUUID() };
-      submitButton.disabled = true;
-      submitButton.textContent = "Submitting…";
-
-      try {
-        const saved = await createBooking({ id: pendingBooking.id, ...order });
-        pendingBooking = null;
-        confirmationRef.textContent = saved.reference;
-        confirmationSummary.textContent = `Number of luggage items: ${saved.items}. Booking date: ${formatDate(saved.date)}. Drop off from 10:00am and collect by 4:30pm.`;
-        confirmationTotal.textContent = formatMoney(saved.total);
-        paymentInstruction.textContent = saved.emailSent
-          ? `A confirmation email has been sent to ${order.email}. Please show it when collecting your bags.`
-          : `Your booking is saved, but the confirmation email could not be sent. Please keep reference ${saved.reference} to show staff.`;
-        bookingForm.style.display = "none";
-        confirmation.classList.add("active");
-      } catch (error) {
-        alert(error.message || "Sorry, the booking could not be saved. Please try again or speak to staff.");
-      } finally {
-        submitButton.textContent = "Submit booking";
+      if(redirecting)return;
+      redirecting=true;
+      submitButton.disabled=true;
+      submitButton.textContent="Opening Stripe…";
+      try{
+        const result=await createBooking({id:pendingBooking.id,...order});
+        if(new URL(result.url).origin!=="https://checkout.stripe.com")throw Error('Checkout unavailable.');
+        
+        location.assign(result.url);
+      }catch(error){
+        redirecting=false;
         updateBookingAvailability();
+        alert(error.message||'Unable to open checkout.');
       }
     }
-
+    async function paymentReturn(action,id){
+      bookingForm.style.display='none';
+      confirmation.classList.add('active');
+      const heading=confirmation.querySelector('h2');
+      heading.textContent='Checking your payment…';
+      confirmation.querySelector('p').hidden=true;
+      confirmation.querySelector('.amount-due').hidden=true;
+      confirmationRef.hidden=true;
+      newBookingButton.hidden=true;
+      paymentInstruction.textContent='Please wait. Do not pay again.';
+      confirmation.scrollIntoView({block:'center'});
+      try {
+        for(let i=0;i<15;i++){
+          const r=await publicBookingRequest({action:i===0?action:'status',id});
+          if(r.state==='cancelled'){
+            
+            heading.textContent='Checkout cancelled';
+            paymentInstruction.textContent='No booking was made.';
+            newBookingButton.hidden=false;
+            return;
+          }
+          if(r.state==='paid'&&r.reference){
+            
+            heading.textContent='Booking confirmed';
+            confirmationRef.hidden=false;
+            confirmationRef.textContent=r.reference;
+            confirmationSummary.textContent=formatDate(r.date)+' · '+r.items+(r.items===1?' bag':' bags')+' · Drop off from '+luggageHours(r.date).start+' · Collect by '+luggageHours(r.date).end;
+            confirmation.querySelector('.amount-due').hidden=false;
+            paymentDueLabel.textContent='Paid online';
+            confirmationTotal.textContent=formatMoney(r.total);
+            paymentInstruction.textContent='Show this reference at drop-off and collection. Nothing due.'+(r.emailSent?' Confirmation emailed.':' Keep a copy while your email is on its way.');
+            paymentInstruction.textContent+=' For a full refund, email contact@granaryportree.uk with your reference and date by '+luggageHours(r.date).by+' (Portree time).';
+            newBookingButton.hidden=false;
+            return;
+          }
+          if(r.state!=='hold')break;
+          await new Promise(resolve=>setTimeout(resolve,1500));
+        }
+      }catch{}
+      heading.textContent='Confirmation pending';
+      paymentInstruction.textContent='Please do not pay again. Refresh to check, or contact The Granary at contact@granaryportree.uk.';
+    }
+    window.addEventListener('pageshow',e=>{
+      if(e.persisted&&redirecting&&pendingBooking)history.replaceState({granaryReturn:['','cancel',pendingBooking.id]},'',location.pathname),location.reload()
+    });
     async function handleStaffEntrySubmit(event) {
       event.preventDefault();
       await refreshData();
@@ -3604,7 +3681,7 @@ const STORAGE_KEY = "granaryHubBookings";
           mobile: form.get("mobile").trim(),
           email: form.get("email").trim(),
           items,
-          collectionTime: LUGGAGE_COLLECTION_DEADLINE,
+          collectionTime: luggageHours(selectedStaffDate()).close,
           totalCost: items * 7,
           tagNumbers,
           notes: form.get("notes").trim() || "Staff entry",
@@ -3654,14 +3731,17 @@ const STORAGE_KEY = "granaryHubBookings";
     function setInitialDates() {
       const today = todayKey();
       if (bookingDateInput) {
-        bookingDateInput.value = today;
+        const next=new Date(today+'T12:00Z');
+        if(bookingsClosedForDate(today))next.setUTCDate(next.getUTCDate()+1);
+        while([0,6].includes(next.getUTCDay())||isWinterClosure(next.toISOString().slice(0,10)))next.setUTCDate(next.getUTCDate()+1);
+        bookingDateInput.value = next.toISOString().slice(0,10);
         bookingDateInput.min = today;
       }
       if (lunchCollectionDate) {
         lunchCollectionDate.value = earliestLunchCollectionDate();
         lunchCollectionDate.min = earliestLunchCollectionDate();
       }
-      if (collectionTimeInput) collectionTimeInput.value = LUGGAGE_COLLECTION_DEADLINE;
+      if (collectionTimeInput) collectionTimeInput.value = luggageHours(selectedBookingDate()).close;
       if (staffDateInput) staffDateInput.value = today;
       if (staffEntryDate) {
         staffEntryDate.value = today;
@@ -3678,7 +3758,7 @@ const STORAGE_KEY = "granaryHubBookings";
     });
     renderLunchTimeWindows();
     bookingForm?.addEventListener("submit", handleBookingSubmit);
-    newBookingButton?.addEventListener("click", resetBookingForm);
+    newBookingButton?.addEventListener('click',()=>{history.replaceState(null,'','/');location.reload()});
     startLunchOnlyButton?.addEventListener("click", () => setBookingMode("lunch"));
     addLunchToggle?.addEventListener("change", () => setLunchPanelActive(addLunchToggle.checked));
     addLunchButton?.addEventListener("click", () => {
@@ -3742,6 +3822,15 @@ const STORAGE_KEY = "granaryHubBookings";
       printWindow.focus();
     });
     async function initialise() {
+      if(todayKey()>='2027-03-01'){
+        document.getElementById('luggageRange').textContent='8am–5pm';
+        document.getElementById('laterHours').textContent='Monday to Friday';
+      }
+      const back=granaryReturn||history.state?.granaryReturn;
+      if(back){
+        setView('booking',false);
+        return paymentReturn(back[1]==='cancel'?'cancel':'status',back[2]);
+      }
       setInitialDates();
       await refreshData();
 	      if (bookingForm) {

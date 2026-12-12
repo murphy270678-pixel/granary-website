@@ -1,0 +1,160 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>The Granary · Luggage desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#183b33;font:16px Arial,sans-serif}header{background:#143d34;color:white}main,header div{width:min(94%,970px);margin:auto}header div,.line,article,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{height:68px;letter-spacing:1px;font-size:13px}strong,h1,h2{font-family:Georgia,serif;font-weight:400}strong{font-size:24px}h1{font-size:38px;margin:0}h2{font-size:29px;margin:0 0 12px}main{padding:32px 0}.line{margin-bottom:22px}button,input{font:inherit;color:inherit;border:1px solid #d4dcd5;border-radius:10px;min-height:48px;padding:0 18px;background:white}button{cursor:pointer;font-weight:bold}button:active{transform:scale(.98)}.primary{background:#155445;color:white;border:none}nav{justify-content:start;border-bottom:1px solid #d6ded6;gap:24px}nav button,footer button{padding:0;border:0;background:none;border-radius:0;color:#65736e;font-size:15px}nav button[aria-pressed=true]{box-shadow:0 3px #155445;color:#155445}nav span{margin-left:6px;background:#e6ebe4;padding:3px 7px;border-radius:6px}article{background:white;border:1px solid #e0e5dd;border-radius:14px;margin:10px 0;padding:18px 20px;display:grid;grid-template-columns:2fr 1.35fr 1fr 132px}b{font-size:19px;overflow-wrap:anywhere}small,footer{display:block;color:#65736e;font-size:14px;margin-top:6px}footer{display:flex}.paid{color:#17654a;font-size:14px;font-weight:bold}.tags{font-weight:bold;font-size:18px}dialog{color:inherit;width:min(94%,440px);border:none;border-radius:18px;padding:26px}dialog::backdrop{background:#0a251f80}label{display:block;margin:18px 0}label input{display:block;width:100%;margin-top:7px}p{line-height:1.55}.buttons{display:flex;gap:10px;margin-top:22px}.buttons .primary{flex:1}#err{color:#9b3e23}#msg{font-weight:bold}#msg:not(:empty){padding:12px;background:#e3efe5;margin-top:10px}input[type=checkbox]{min-height:22px;width:22px;display:inline;vertical-align:middle;margin:0 8px 0 0}
+@media(max-width:700px){article{grid-template-columns:1fr auto;padding:14px}article button{grid-column:2;grid-row:2}nav{gap:14px;justify-content:space-between}nav button{font-size:13px}nav span{padding:2px;margin-left:3px}h1{font-size:28px}main{padding-top:22px}.line button{padding:0 12px}header div{height:56px;font-size:11px}strong{font-size:21px}}
+
+h3{font-size:14px;letter-spacing:1.3px;text-transform:uppercase;margin:24px 0 10px}h3 span{color:#64776e;margin-left:6px}
+article{position:relative;grid-template-columns:2fr 1fr 140px;padding:14px 18px;gap:10px}
+article button:after{content:'';position:absolute;inset:0;border-radius:14px}
+article button:hover{background:#10382e}
+summary{cursor:pointer;padding:18px 0;font-weight:bold}
+details{border-top:1px solid #d4dcd5;margin-top:22px}
+@media(max-width:700px){article{grid-template-columns:minmax(0,1fr) auto;padding:12px;gap:7px}article button{grid-row:1/3;grid-column:2;padding:0 12px}.tags{font-size:16px}h1{font-size:24px}b{font-size:17px}small{font-size:13px}}
+.switch{position:absolute;width:1px;height:1px;opacity:0;min-height:0;padding:0}
+.views{display:flex;border-bottom:1px solid #ccd7cd;margin-bottom:18px}
+.views label{flex:1;text-align:center;padding:13px 0;margin:0;cursor:pointer;color:#5e716b;font-weight:bold}
+#today:checked~.views [for=today],#future:checked~.views [for=future]{color:#155445;box-shadow:0 3px #155445}
+#today:focus-visible~.views [for=today],#future:focus-visible~.views [for=future]{outline:2px solid #22695a}
+#today:checked~#later,#future:checked~#now,#future:checked~#msg{display:none}
+#future:checked~.line #walk{visibility:hidden}
+#later article{grid-template-columns:1fr auto}
+#later h3{letter-spacing:0;text-transform:none;font-size:17px}
+#later h3 span{font-weight:400;font-size:14px}
+#later details{border:0;margin:0}
+#later summary{padding:15px 0 6px}
+#later summary span{float:right;color:#65736e;font-weight:400}
+@media(max-width:500px){h1{font-size:22px}.line button{padding:0 9px;font-size:14px}}
+article>div{min-width:0;overflow-wrap:anywhere}#later summary{display:list-item}#now small{line-height:1.35}dialog{max-height:90vh;overflow:auto}#dayLabel{font-size:14px}#msg{overflow-wrap:anywhere}#later article{grid-template-columns:1fr auto}#now article{cursor:pointer}#now details article{cursor:auto}</style>
+<header><div><strong>The Granary</strong> <a href="./staff.html?manage" style="color:white">Manage</a><button id=lock>Lock</button></div></header>
+<main><p id=dayLabel style="margin:0 0 12px;color:#547067"></p>
+<input class=switch type=radio name=view id=today aria-controls=now checked>
+<input class=switch type=radio name=view id=future aria-controls=later><div class=line><h1>Luggage bookings</h1><button disabled id=walk>＋ Walk-in</button></div>
+<div class=views><label for=today>Today</label><label for=future>Future</label></div>
+<div id=msg role=status></div><section id=now></section><div id=later></div><footer><span id="storageWindow"></span><button id=refresh>Refresh</button></footer></main><dialog><form><h2></h2><div id=detail></div><div id=err role=alert></div><div class=buttons><button type=button id=cancel>Cancel</button><button class=primary id=confirm></button></div></form></dialog>
+<script>
+    const SUPABASE_URL = "https://gwyvgtyjvejhulxsvhca.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Fs8UjApX4q8xYpmnSSedsA_tb3VMn90";
+    const STAFF_API = `${SUPABASE_URL}/functions/v1/granary-booking-v2`;
+    const STAFF_SESSION_KEY = "granaryStaffSessionV2";
+    const STAFF_DEVICE_KEY = "granaryStaffDeviceV2";
+const el=id=>document.getElementById(id)
+const dateLabel=day=>new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Europe/London'})
+const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const bagText=n=>n+' bag'+(n===1?'':'s')
+
+function closeDashboard(){
+  sessionStorage.removeItem(STAFF_SESSION_KEY);
+  document.querySelector('main').replaceChildren();
+  document.querySelector('dialog').close();
+  location.replace('./staff.html');
+}
+el('lock').onclick=closeDashboard;
+if(!sessionStorage.getItem(STAFF_SESSION_KEY))closeDashboard();
+function api(action,p={}){return staffRequest(action,p)}
+    async function staffRequest(action, params = {}, signingIn = false) {
+      const deviceToken = localStorage.getItem(STAFF_DEVICE_KEY);
+      const unlockToken = sessionStorage.getItem(STAFF_SESSION_KEY);
+      const response = await fetch(STAFF_API, {
+        method: "POST",
+        headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ action, deviceToken, unlockToken, ...params })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (result?.reason === "pair_required") {
+          localStorage.removeItem(STAFF_DEVICE_KEY);
+          closeDashboard();
+        } else if (response.status === 401 && !signingIn) closeDashboard();
+        throw new Error(result?.error || "Could not complete the staff request.");
+      }
+      return result;
+    }
+
+const dialog=document.querySelector('dialog'),form=dialog.querySelector('form'),msg=el('msg')
+let rows=[],version=0,saving=false
+const sortNames=(a,b)=>a.name.split(/\s+/).pop().localeCompare(b.name.split(/\s+/).pop(),'en')||a.name.localeCompare(b.name,'en')
+const payment=r=>r.method==='online'?'Paid online':r.method==='due'?'£'+7*r.bags+' due':'Paid in café'
+const tagText=r=>(r.bags===1?'Tag ':'Tags ')+escapeText(r.tags.join(', '))
+function card(r,future=false){
+ const stored=r.state==='stored',button=!future&&r.state!=='collected'
+ return '<article><div><b>'+escapeText(r.name)+'</b><small>'+escapeText(r.ref)+' · '+bagText(r.bags)+(r.note?' · Note':'')+'</small></div>'+
+ (stored?'<div class=tags>'+tagText(r)+'</div>':'<div class=paid>'+(r.method==='due'?'':'✓ ')+payment(r)+'</div>')+
+ (button?'<button class=primary data-id="'+r.id+'">'+(stored?'Collect':'Check in')+'</button>':'')+'</article>'
+}
+const windowFor=day=>day>='2027-03-01'?'8am–5pm':'10am–4:30pm'
+function render(today){
+ el('storageWindow').textContent=windowFor(today)
+ const current=rows.filter(r=>r.day===today).sort(sortNames)
+ const open=el('now').querySelector('details')?.open
+ el('now').innerHTML=['expected','stored','collected'].map((s,i)=>{
+  const group=current.filter(r=>r.state===s)
+  const body=group.map(r=>card(r)).join('')||'<small>'+['No arrivals due.','No bags in storage.','No collections yet.'][i]+'</small>'
+  if(i===2)return '<details '+(open?'open':'')+'><summary>Collected ('+group.length+')</summary>'+body+'</details>'
+  return '<h3>'+(i?'In storage':'Expected')+' <span>'+group.length+'</span></h3>'+body
+ }).join('')
+ const dates=[...new Set(rows.filter(r=>r.day>today).map(r=>r.day))].sort()
+ const expanded=new Set([...el('later').querySelectorAll('details[open]')].map(d=>d.dataset.day))
+ const fresh=!el('later').querySelector('details')
+ el('later').innerHTML=dates.map((day,i)=>{
+  const group=rows.filter(r=>r.day===day).sort(sortNames)
+  return '<details data-day="'+day+'" '+(expanded.has(day)||fresh&&!i?'open':'')+'><summary>'+dateLabel(day)+' · '+windowFor(day)+'<span>'+bagText(group.reduce((v,r)=>v+r.bags,0))+'</span></summary>'+group.map(r=>card(r,true)).join('')+'</details>'
+ }).join('')||'<p>No future bookings.</p>'
+}
+async function refresh(){
+ const seq=++version
+ try{
+  const a=await api('desk')
+  if(seq!==version)return
+  rows=a.rows
+  el('dayLabel').textContent=dateLabel(a.today)
+  el('walk').disabled=false
+  if(!dialog.open)render(a.today)
+ }catch{msg.textContent='Could not refresh. Please retry.'}
+}
+function openRow(r){
+ const walk=!r,collect=r?.state==='stored',due=walk||r.method==='due'
+ const id=r?.id||crypto.randomUUID()
+ el('err').textContent=''
+ dialog.querySelector('h2').textContent=walk?'Walk-in':r.name
+ el('detail').innerHTML=walk?'<label>Name<input id=person required maxlength=100 placeholder="Customer name"></label><label>Number of bags<input type=number min=1 max=30 required id=count value=1></label>':'<p>'+escapeText(r.ref)+' · '+bagText(r.bags)+' · '+payment(r)+'</p>'+(r.note?'<p>'+escapeText(r.note)+'</p>':'')
+ el('detail').insertAdjacentHTML('beforeend',collect?'<h2>'+tagText(r)+'</h2><label><input type=checkbox required id=check>Reference checked and bags returned</label>':'<label>Tag numbers<input id=nums required autocomplete=off placeholder="e.g. 12, 13"></label><small>One tag per bag, numbered 1–60.</small>'+(due?'<label><input required type=checkbox id=till><span id=amount>£7 received through Dines</span></label>':''))
+ if(!walk&&!collect){el('nums').value=escapeText(r.tags.join(', ')); if(due)el('amount').textContent='£'+r.bags*7+' received through Dines'}
+ if(walk)el('count').oninput=()=>{el('till').checked=false;el('amount').textContent='£'+7*Number(el('count').value)+' received through Dines'}
+ el('confirm').textContent=collect?'Confirm collection':'Confirm drop-off'
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(saving)return
+  const p={id}
+  if(collect)p.checked=el('check').checked
+  else{
+   const n=walk?Number(el('count').value):r.bags
+   const tokens=el('nums').value.trim().split(/[,\s]+/)
+   p.tags=tokens.map(Number)
+   if(tokens.length!==n||!tokens.every(x=>/^\d{1,2}$/.test(x)&&+x>=1&&+x<=60)||new Set(p.tags).size!==n){
+     el('err').textContent='Enter '+n+' distinct tag number(s) between 1 and 60.';return
+   }
+   if(due)p.received=el('till').checked;
+   if(walk)Object.assign(p,{bags:n,name:el('person').value.trim(),received:el('till').checked})
+  }
+  saving=true;el('confirm').disabled=true;el('cancel').disabled=true
+  try{
+   await api(walk?'walk':collect?'collect':'arrive',p)
+   msg.textContent=(r?.name||p.name)+' · '+(collect?'Collected':'Checked in')
+   dialog.close()
+   await refresh()
+  }catch(error){el('err').textContent=error.message}
+  finally{saving=false;el('confirm').disabled=false;el('cancel').disabled=false}
+ }
+ dialog.showModal()
+}
+el('now').onclick=e=>{const btn=e.target.closest('[data-id]');if(btn){const r=rows.find(x=>x.id===btn.dataset.id);if(r)openRow(r)}}
+el('walk').onclick=()=>openRow(null)
+el('cancel').onclick=()=>dialog.close()
+dialog.oncancel=e=>{if(saving)e.preventDefault()}
+el('refresh').onclick=()=>{msg.textContent='';refresh()}
+el('future').onchange=()=>{msg.textContent='';refresh()}
+el('today').onchange=()=>{msg.textContent='';refresh()}
+window.onpageshow=e=>{if(e.persisted)location.reload();else refresh()}
+document.onvisibilitychange=()=>{if(!document.hidden&&!dialog.open)refresh()}
+setInterval(()=>{if(!document.hidden&&!dialog.open)refresh()},20000)
+</script></html>
