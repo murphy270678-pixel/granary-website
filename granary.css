@@ -174,3 +174,11 @@ footer .wrap{display:grid;gap:15px}
 .menu-nav a{font-size:14px;padding:10px 14px}
 }
 .wine h3{grid-column:1/-1;margin:16px 0 0}.wine-item p{margin-bottom:5px}
+
+/* Keep Skye Companion visible beside the booking introduction on small screens. */
+.guide-link{position:absolute;top:22px;right:22px;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 20px;background:var(--paper);color:var(--pine);border-radius:32px;box-shadow:0 3px 16px #143e3421;font-size:16px;font-weight:600;text-decoration:none}
+.guide-link svg:last-child{width:17px}
+.guide-link:hover,.guide-link:focus-visible{color:white;background:var(--pine)}
+@media(max-width:740px){
+.guide-link{top:12px;right:12px;font-size:14px;padding:0 15px;gap:7px;min-height:44px}
+}
